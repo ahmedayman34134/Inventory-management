@@ -41,6 +41,36 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 # FastAPI app
 app = FastAPI(title="نظام إدارة المخزون", description="Simple Inventory Management System")
 
+# Initialize database on startup
+@app.on_event("startup")
+async def startup_event():
+    """Initialize database tables on startup"""
+    try:
+        # Create all tables
+        Base.metadata.create_all(bind=engine)
+        
+        # Create default admin user if not exists
+        db = SessionLocal()
+        try:
+            existing_admin = db.query(User).filter(User.username == "admin").first()
+            if not existing_admin:
+                admin_user = User(
+                    username="admin",
+                    email="admin@inventory.com",
+                    full_name="System Administrator",
+                    hashed_password=pwd_context.hash("admin123"),
+                    is_active=True,
+                    is_admin=True,
+                    created_at=datetime.utcnow()
+                )
+                db.add(admin_user)
+                db.commit()
+                print("✅ Default admin user created!")
+        finally:
+            db.close()
+    except Exception as e:
+        print(f"❌ Database initialization error: {e}")
+
 # Static files and templates
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")

@@ -59,8 +59,8 @@ async def startup_event():
                     email="admin@inventory.com",
                     full_name="System Administrator",
                     hashed_password=pwd_context.hash("admin123"),
+                    role="admin",
                     is_active=True,
-                    is_admin=True,
                     created_at=datetime.utcnow()
                 )
                 db.add(admin_user)

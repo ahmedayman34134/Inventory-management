@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}تعديل منتج - نظام إدارة المخزون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">تعديل منتج: {{ product.name }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="/products" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> العودة للقائمة
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <form method="post" action="/products/edit/{{ product.id }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">اسم المنتج <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ product.name }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="code" class="form-label">كود المنتج <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="code" name="code" value="{{ product.code }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="unit" class="form-label">وحدة القياس <span class="text-danger">*</span></label>
+                            <select class="form-select" id="unit" name="unit" required>
+                                <option value="">اختر الوحدة</option>
+                                <option value="قطعة" {% if product.unit == "قطعة" %}selected{% endif %}>قطعة</option>
+                                <option value="كيلو" {% if product.unit == "كيلو" %}selected{% endif %}>كيلو</option>
+                                <option value="جرام" {% if product.unit == "جرام" %}selected{% endif %}>جرام</option>
+                                <option value="لتر" {% if product.unit == "لتر" %}selected{% endif %}>لتر</option>
+                                <option value="متر" {% if product.unit == "متر" %}selected{% endif %}>متر</option>
+                                <option value="علبة" {% if product.unit == "علبة" %}selected{% endif %}>علبة</option>
+                                <option value="كرتونة" {% if product.unit == "كرتونة" %}selected{% endif %}>كرتونة</option>
+                                <option value="زجاجة" {% if product.unit == "زجاجة" %}selected{% endif %}>زجاجة</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="min_quantity" class="form-label">الحد الأدنى للمخزون</label>
+                            <input type="number" class="form-control" id="min_quantity" name="min_quantity" 
+                                   value="{{ product.min_quantity }}" min="0" step="0.01">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">الوصف</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ product.description or '' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="is_manufactured" name="is_manufactured" 
+                                   {% if product.is_manufactured %}checked{% endif %}>
+                            <label class="form-check-label" for="is_manufactured">
+                                منتج مُصنع (يتم إنتاجه من مواد خام)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="/products" class="btn btn-secondary me-md-2">إلغاء</a>
+                        <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">معلومات المنتج</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>المخزون الحالي:</strong> {{ product.current_stock }} {{ product.unit }}</p>
+                <p><strong>التكلفة الحالية:</strong> {{ product.unit_cost }} ج.م</p>
+                <p><strong>تاريخ الإنشاء:</strong> {{ product.created_at.strftime('%Y-%m-%d') }}</p>
+                
+                {% if product.current_stock <= product.min_quantity %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i> المخزون أقل من الحد الأدنى
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

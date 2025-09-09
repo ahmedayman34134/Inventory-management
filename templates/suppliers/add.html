@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}إضافة مورد جديد - نظام إدارة المخزون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">إضافة مورد جديد</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="/suppliers" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> العودة للقائمة
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" action="/suppliers/add">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">اسم المورد <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="contact_person" class="form-label">اسم الشخص المسؤول <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="contact_person" name="contact_person" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">رقم الهاتف <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="phone" name="phone" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">البريد الإلكتروني <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">العنوان</label>
+                        <textarea class="form-control" id="address" name="address" rows="3"></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="/suppliers" class="btn btn-secondary me-md-2">إلغاء</a>
+                        <button type="submit" class="btn btn-primary">حفظ المورد</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">معلومات مهمة</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-info-circle text-primary"></i> اسم المورد مطلوب</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> اسم الشخص المسؤول مطلوب</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> رقم الهاتف والإيميل مطلوبان</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> يمكن ربط المورد بفواتير الشراء</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

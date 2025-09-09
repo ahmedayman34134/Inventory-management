@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}تقرير المخزون{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>تقرير المخزون</h2>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-download"></i> تصدير
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/reports/inventory/export/pdf" target="_blank">
+                            <i class="bi bi-file-earmark-pdf"></i> تصدير PDF
+                        </a></li>
+                        <li><a class="dropdown-item" href="/reports/inventory/export/excel" target="_blank">
+                            <i class="bi bi-file-earmark-excel"></i> تصدير Excel
+                        </a></li>
+                    </ul>
+                    <button type="button" class="btn btn-info" onclick="window.print()">
+                        <i class="bi bi-printer"></i> طباعة
+                    </button>
+                    <a href="/reports" class="btn btn-secondary">العودة للتقارير</a>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">ملخص المخزون</h5>
+                            <div class="row text-center">
+                                <div class="col-md-4">
+                                    <h3 class="text-primary">{{ products|length }}</h3>
+                                    <p>إجمالي المنتجات</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <h3 class="text-success">{{ "%.2f"|format(total_value) }} ج.م</h3>
+                                    <p>القيمة الإجمالية للمخزون</p>
+                                </div>
+                                <div class="col-md-4">
+                                    {% set low_stock_count = 0 %}
+                                    {% for product in products %}
+                                        {% if product.current_stock <= product.min_quantity %}
+                                            {% set low_stock_count = low_stock_count + 1 %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    <h3 class="text-warning">{{ low_stock_count }}</h3>
+                                    <p>منتجات أقل من الحد الأدنى</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if products %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">تفاصيل المخزون</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>اسم المنتج</th>
+                                    <th>الكود</th>
+                                    <th>الكمية الحالية</th>
+                                    <th>إجمالي الواردات</th>
+                                    <th>إجمالي الصادرات</th>
+                                    <th>الحد الأدنى</th>
+                                    <th>وحدة القياس</th>
+                                    <th>تكلفة الوحدة</th>
+                                    <th>القيمة الإجمالية</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                <tr>
+                                    <td>{{ product.name }}</td>
+                                    <td>{{ product.code }}</td>
+                                    <td>{{ product.current_stock }}</td>
+                                    <td class="text-success">{{ product.total_inbound or 0 }}</td>
+                                    <td class="text-danger">{{ product.total_outbound or 0 }}</td>
+                                    <td>{{ product.min_quantity }}</td>
+                                    <td>{{ product.unit }}</td>
+                                    <td>{{ "%.2f"|format(product.unit_cost) }} ج.م</td>
+                                    <td>{{ "%.2f"|format(product.current_stock * product.unit_cost) }} ج.م</td>
+                                    <td>
+                                        {% if product.current_stock <= product.min_quantity %}
+                                        <span class="badge bg-danger">أقل من الحد الأدنى</span>
+                                        {% elif product.current_stock <= product.min_quantity * 1.5 %}
+                                        <span class="badge bg-warning">قريب من الحد الأدنى</span>
+                                        {% else %}
+                                        <span class="badge bg-success">طبيعي</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                لا توجد منتجات في المخزون.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

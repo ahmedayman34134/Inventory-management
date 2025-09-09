@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}سندات الصرف - نظام إدارة المخزون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">سندات الصرف</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="/issues/add" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> سند صرف جديد
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>رقم السند</th>
+                        <th>تاريخ الصرف</th>
+                        <th>المسؤول</th>
+                        <th>عدد الأصناف</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in issues %}
+                    <tr>
+                        <td><strong>{{ issue.slip_number }}</strong></td>
+                        <td>{{ issue.issue_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ issue.issued_by }}</td>
+                        <td>{{ issue.items|length }}</td>
+                        <td>
+                            {% if issue.is_posted %}
+                            <span class="badge bg-success">مرحل</span>
+                            {% else %}
+                            <span class="badge bg-warning">مسودة</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="/issues/{{ issue.id }}/edit" class="btn btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% if not issue.is_posted %}
+                                <button type="button" class="btn btn-outline-success" 
+                                        data-issue-id="{{ issue.id }}" 
+                                        data-slip-number="{{ issue.slip_number }}"
+                                        onclick="confirmPostFromData(this)">
+                                    <i class="bi bi-check-circle"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            لا توجد سندات صرف
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Post Confirmation Modal -->
+<div class="modal fade" id="postModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تأكيد الترحيل</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                هل أنت متأكد من ترحيل سند الصرف "<span id="slipNumber"></span>"؟
+                <br><small class="text-muted">سيتم خصم الكميات من المخزون ولا يمكن التراجع عن هذا الإجراء.</small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <form id="postForm" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-success">ترحيل</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmPost(issueId, slipNumber) {
+    document.getElementById('slipNumber').textContent = slipNumber;
+    document.getElementById('postForm').action = '/issues/' + issueId + '/post';
+    new bootstrap.Modal(document.getElementById('postModal')).show();
+}
+
+function confirmPostFromData(button) {
+    var issueId = button.getAttribute('data-issue-id');
+    var slipNumber = button.getAttribute('data-slip-number');
+    confirmPost(issueId, slipNumber);
+}
+</script>
+{% endblock %}

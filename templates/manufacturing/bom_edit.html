@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}تعديل وصفة {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>تعديل وصفة: {{ product.name }}</h2>
+                <a href="/manufacturing/bom" class="btn btn-secondary">العودة للوصفات</a>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">المواد الخام المطلوبة</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if bom_items %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>المادة الخام</th>
+                                            <th>الكمية المطلوبة</th>
+                                            <th>وحدة القياس</th>
+                                            <th>الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for bom_item in bom_items %}
+                                        <tr>
+                                            <td>{{ bom_item.raw_material.name }}</td>
+                                            <td>
+                                                <div class="input-group input-group-sm" style="width: 150px;">
+                                                    <input type="number" class="form-control" 
+                                                           id="quantity_{{ bom_item.id }}"
+                                                           value="{{ bom_item.quantity_required }}" 
+                                                           step="0.01" min="0.01">
+                                                    <button class="btn btn-outline-primary" type="button" 
+                                                            onclick="updateBOMItem('{{ bom_item.id }}')">
+                                                        <i class="bi bi-check"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                            <td>{{ bom_item.raw_material.unit }}</td>
+                                            <td>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                        onclick="deleteBOMItem('{{ product.id }}', '{{ bom_item.id }}')">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i>
+                                لم يتم تحديد مواد خام لهذا المنتج بعد. استخدم النموذج لإضافة المواد المطلوبة.
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">إضافة مادة خام جديدة</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="/manufacturing/bom/{{ product.id }}/add_item">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="raw_material_id" class="form-label">المادة الخام</label>
+                                            <select class="form-select" id="raw_material_id" name="raw_material_id" required>
+                                                <option value="">اختر المادة الخام</option>
+                                                {% for material in raw_materials %}
+                                                <option value="{{ material.id }}">{{ material.name }} ({{ material.code }})</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="quantity_required" class="form-label">الكمية المطلوبة</label>
+                                            <input type="number" class="form-control" id="quantity_required" name="quantity_required" 
+                                                   step="0.01" min="0.01" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="mb-3">
+                                            <label class="form-label">&nbsp;</label>
+                                            <button type="submit" class="btn btn-primary d-block">إضافة</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card mt-3">
+                        <div class="card-body">
+                            <h6 class="card-title">معلومات المنتج</h6>
+                            <p class="card-text">
+                                <strong>الكود:</strong> {{ product.code }}<br>
+                                <strong>وحدة القياس:</strong> {{ product.unit }}<br>
+                                <strong>المخزون الحالي:</strong> {{ product.current_stock }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteBOMItem(productId, bomId) {
+    console.log('Delete button clicked:', productId, bomId);
+    if (confirm('هل أنت متأكد من حذف هذه المادة؟')) {
+        console.log('User confirmed deletion');
+        // Use window.location for direct navigation
+        window.location.href = `/manufacturing/bom/${productId}/remove_item/${bomId}`;
+    } else {
+        console.log('User cancelled deletion');
+    }
+}
+
+function updateBOMItem(bomId) {
+    const quantityInput = document.getElementById(`quantity_${bomId}`);
+    if (!quantityInput) {
+        alert('خطأ: لم يتم العثور على حقل الكمية');
+        return;
+    }
+    
+    const newQuantity = parseFloat(quantityInput.value);
+    
+    if (!newQuantity || newQuantity <= 0) {
+        alert('الكمية يجب أن تكون أكبر من صفر');
+        return;
+    }
+    
+    fetch(`/manufacturing/bom/update_item/${bomId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            quantity_required: newQuantity
+        })
+    })
+    .then(response => {
+        if (response.ok) {
+            alert('تم تحديث الكمية بنجاح');
+            location.reload();
+        } else {
+            alert('حدث خطأ في تحديث الكمية');
+        }
+    })
+    .catch(error => {
+        alert('حدث خطأ في الاتصال');
+    });
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}تعديل فاتورة شراء - نظام إدارة المخزون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">فاتورة شراء: {{ purchase.invoice_number }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            {% if not purchase.is_posted %}
+            <button type="button" class="btn btn-success" onclick="confirmPost()">
+                <i class="bi bi-check-circle"></i> ترحيل الفاتورة
+            </button>
+            {% endif %}
+            <a href="/purchases" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> العودة للقائمة
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Invoice Details -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">تفاصيل الفاتورة</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>رقم الفاتورة:</strong> {{ purchase.invoice_number }}</p>
+                <p><strong>المورد:</strong> {{ purchase.supplier.name if purchase.supplier else 'غير محدد' }}</p>
+                <p><strong>التاريخ:</strong> {{ purchase.invoice_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                <p><strong>الإجمالي:</strong> {{ purchase.total_amount }} ج.م</p>
+                <p><strong>الحالة:</strong> 
+                    {% if purchase.is_posted %}
+                    <span class="badge bg-success">مرحلة</span>
+                    {% else %}
+                    <span class="badge bg-warning">مسودة</span>
+                    {% endif %}
+                </p>
+                {% if purchase.notes %}
+                <p><strong>ملاحظات:</strong><br>{{ purchase.notes }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Item Form -->
+    <div class="col-md-8">
+        {% if not purchase.is_posted %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="card-title mb-0">إضافة صنف</h6>
+            </div>
+            <div class="card-body">
+                <form method="post" action="/purchases/{{ purchase.id }}/add_item">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="product_id" class="form-label">المنتج</label>
+                            <select class="form-select" id="product_id" name="product_id" required>
+                                <option value="">اختر المنتج</option>
+                                {% for product in products %}
+                                <option value="{{ product.id }}">{{ product.name }} ({{ product.code }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="quantity" class="form-label">الكمية</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" 
+                                   min="0.01" step="0.01" required>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label for="unit_price" class="form-label">سعر الوحدة</label>
+                            <input type="number" class="form-control" id="unit_price" name="unit_price" 
+                                   min="0.01" step="0.01" required>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label for="unit" class="form-label">الوحدة</label>
+                            <select class="form-select" id="unit" name="unit" required>
+                                <option value="">اختر الوحدة</option>
+                                <option value="كيلو">كيلو</option>
+                                <option value="جرام">جرام</option>
+                                <option value="لتر">لتر</option>
+                                <option value="قطعة">قطعة</option>
+                                <option value="علبة">علبة</option>
+                                <option value="متر">متر</option>
+                                <option value="سم">سم</option>
+                                <option value="طن">طن</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary w-100">إضافة</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Items List -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">أصناف الفاتورة</h6>
+            </div>
+            <div class="card-body">
+                {% if purchase.items %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>الكمية</th>
+                                <th>سعر الوحدة</th>
+                                <th>الإجمالي</th>
+                                {% if not purchase.is_posted %}
+                                <th>الإجراءات</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in purchase.items %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.quantity }} {{ item.product.unit }}</td>
+                                <td>{{ item.unit_price }} ج.م</td>
+                                <td><strong>{{ item.total_price }} ج.م</strong></td>
+                                {% if not purchase.is_posted %}
+                                <td>
+                                    <form method="post" action="/purchases/{{ purchase.id }}/remove_item/{{ item.id }}" 
+                                          style="display: inline;" onsubmit="return confirm('هل أنت متأكد من حذف هذا الصنف؟')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-dark">
+                                <th colspan="3">الإجمالي العام</th>
+                                <th>{{ purchase.total_amount }} ج.م</th>
+                                {% if not purchase.is_posted %}
+                                <th></th>
+                                {% endif %}
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">لا توجد أصناف في الفاتورة</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Post Confirmation Modal -->
+<div class="modal fade" id="postModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تأكيد الترحيل</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>تنبيه:</strong> ترحيل الفاتورة سيؤدي إلى:
+                </div>
+                <ul>
+                    <li>تحديث المخزون تلقائياً</li>
+                    <li>تحديث تكلفة المنتجات</li>
+                    <li>عدم إمكانية التعديل بعد الترحيل</li>
+                </ul>
+                <p>هل أنت متأكد من ترحيل فاتورة الشراء؟</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <form method="post" action="/purchases/{{ purchase.id }}/post" style="display: inline;">
+                    <button type="submit" class="btn btn-success">ترحيل</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if purchase.items %}
+<script>
+function confirmPost() {
+    new bootstrap.Modal(document.getElementById('postModal')).show();
+}
+</script>
+{% else %}
+<script>
+function confirmPost() {
+    alert('لا يمكن ترحيل فاتورة فارغة. يرجى إضافة أصناف أولاً.');
+}
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة النظام - نظام إدارة المخزون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">إدارة النظام</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="alert alert-warning">
+            <i class="bi bi-shield-exclamation"></i>
+            <strong>تحذير:</strong> هذه الصفحة للمدير فقط
+        </div>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle"></i>
+    {{ error }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+{% if success %}
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle"></i>
+    {{ success }}
+    {% if backup_file %}
+    <br><br>
+    <div class="d-flex gap-2">
+        <a href="/admin/download/{{ backup_file }}" class="btn btn-sm btn-success">
+            <i class="bi bi-download"></i> تحميل النسخة الاحتياطية
+        </a>
+        {% if not reset_completed %}
+        <a href="/admin/test-download" class="btn btn-sm btn-info" target="_blank">
+            <i class="bi bi-file-text"></i> اختبار التحميل
+        </a>
+        {% endif %}
+    </div>
+    {% if reset_completed %}
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="bi bi-info-circle"></i>
+            تم إنشاء النسخة الاحتياطية تلقائياً قبل مسح البيانات وحفظها في مجلد المشروع
+        </small>
+    </div>
+    {% endif %}
+    {% endif %}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="row">
+    <!-- النسخ الاحتياطي -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-download"></i>
+                    إنشاء نسخة احتياطية
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">إنشاء نسخة احتياطية كاملة من بيانات النظام</p>
+                <form method="post" action="/admin/backup">
+                    <div class="mb-3">
+                        <label for="backup_password" class="form-label">كلمة مرور النسخ الاحتياطي</label>
+                        <input type="password" class="form-control" id="backup_password" name="password" required>
+                        <div class="form-text">كلمة المرور الافتراضية: backup_admin_2024</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-download"></i>
+                        تحميل النسخة الاحتياطية
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- استعادة النسخة الاحتياطية -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-upload"></i>
+                    استعادة نسخة احتياطية
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">استعادة بيانات النظام من نسخة احتياطية</p>
+                <form method="post" action="/admin/restore" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="backup_file" class="form-label">ملف النسخة الاحتياطية</label>
+                        <input type="file" class="form-control" id="backup_file" name="backup_file" accept=".zip" required>
+                        <div class="form-text">اختر ملف ZIP للنسخة الاحتياطية</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="restore_password" class="form-label">كلمة مرور النسخ الاحتياطي</label>
+                        <input type="password" class="form-control" id="restore_password" name="password" required>
+                    </div>
+                    <button type="button" class="btn btn-success w-100" onclick="confirmRestore()">
+                        <i class="bi bi-upload"></i>
+                        استعادة النسخة الاحتياطية
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- مسح بيانات النظام -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-trash"></i>
+                    مسح بيانات النظام
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">مسح جميع بيانات النظام مع إنشاء نسخة احتياطية أولاً</p>
+                <form method="post" action="/admin/reset">
+                    <div class="mb-3">
+                        <label for="reset_password" class="form-label">كلمة مرور النسخ الاحتياطي</label>
+                        <input type="password" class="form-control" id="reset_password" name="password" required>
+                    </div>
+                    <button type="button" class="btn btn-danger w-100" onclick="confirmReset()">
+                        <i class="bi bi-trash"></i>
+                        مسح بيانات النظام
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i>
+                    معلومات مهمة
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>النسخ الاحتياطي:</h6>
+                        <ul>
+                            <li>يتم حفظ جميع بيانات النظام في ملف مضغوط</li>
+                            <li>يشمل: المستخدمين، المنتجات، الموردين، الفواتير، المخزون</li>
+                            <li>محمي بكلمة مرور للأمان</li>
+                            <li>يمكن تحميله واستخدامه لاحقاً</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>استعادة النسخة الاحتياطية:</h6>
+                        <ul>
+                            <li>يتم حذف جميع البيانات الحالية</li>
+                            <li>يتم استعادة البيانات من الملف المحدد</li>
+                            <li>العملية غير قابلة للتراجع</li>
+                            <li>تأكد من صحة الملف قبل الاستعادة</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>مسح بيانات النظام:</h6>
+                        <ul>
+                            <li>يتم إنشاء نسخة احتياطية تلقائياً قبل المسح</li>
+                            <li>يتم حذف جميع البيانات عدا حساب المدير</li>
+                            <li>يتم إعادة تهيئة النظام بالبيانات الافتراضية</li>
+                            <li>النسخة الاحتياطية تحفظ في ملف محلي</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Restore Confirmation Modal -->
+<div class="modal fade" id="restoreModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تأكيد استعادة النسخة الاحتياطية</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>تحذير:</strong> هذا الإجراء سيؤدي إلى:
+                </div>
+                <ul>
+                    <li>حذف جميع البيانات الحالية نهائياً</li>
+                    <li>استعادة البيانات من النسخة الاحتياطية المحددة</li>
+                    <li>عدم إمكانية التراجع عن هذا الإجراء</li>
+                </ul>
+                <p><strong>هل أنت متأكد من المتابعة؟</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-success" onclick="submitRestore()">استعادة النسخة الاحتياطية</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div class="modal fade" id="resetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تأكيد مسح بيانات النظام</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>تحذير:</strong> هذا الإجراء سيؤدي إلى:
+                </div>
+                <ul>
+                    <li>إنشاء نسخة احتياطية تلقائياً</li>
+                    <li>حذف جميع بيانات النظام نهائياً</li>
+                    <li>الاحتفاظ بحساب المدير فقط</li>
+                    <li>إعادة تهيئة النظام بالبيانات الافتراضية</li>
+                </ul>
+                <p><strong>هل أنت متأكد من المتابعة؟</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-danger" onclick="submitReset()">مسح بيانات النظام</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmRestore() {
+    const fileInput = document.getElementById('backup_file');
+    const passwordInput = document.getElementById('restore_password');
+    
+    if (!fileInput.files.length) {
+        alert('يرجى اختيار ملف النسخة الاحتياطية');
+        return;
+    }
+    
+    if (!passwordInput.value) {
+        alert('يرجى إدخال كلمة مرور النسخ الاحتياطي');
+        return;
+    }
+    
+    new bootstrap.Modal(document.getElementById('restoreModal')).show();
+}
+
+function submitRestore() {
+    const form = document.querySelector('form[action="/admin/restore"]');
+    form.submit();
+}
+
+function confirmReset() {
+    const passwordInput = document.getElementById('reset_password');
+    
+    if (!passwordInput.value) {
+        alert('يرجى إدخال كلمة مرور النسخ الاحتياطي');
+        return;
+    }
+    
+    new bootstrap.Modal(document.getElementById('resetModal')).show();
+}
+
+function submitReset() {
+    const form = document.querySelector('form[action="/admin/reset"]');
+    form.submit();
+}
+</script>
+{% endblock %}

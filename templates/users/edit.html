@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}تعديل المستخدم - نظام إدارة المخزون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">تعديل المستخدم</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="/users" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> العودة للقائمة
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">بيانات المستخدم</h5>
+            </div>
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    {{ error }}
+                </div>
+                {% endif %}
+                
+                <form method="post" action="/users/edit/{{ user_to_edit.id }}">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">اسم المستخدم</label>
+                                <input type="text" class="form-control" id="username" name="username" 
+                                       value="{{ user_to_edit.username }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="full_name" class="form-label">الاسم الكامل</label>
+                                <input type="text" class="form-control" id="full_name" name="full_name" 
+                                       value="{{ user_to_edit.full_name or '' }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">البريد الإلكتروني</label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       value="{{ user_to_edit.email or '' }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="role" class="form-label">الدور</label>
+                                <select class="form-select" id="role" name="role" required>
+                                    <option value="admin" {% if user_to_edit.role == 'admin' %}selected{% endif %}>مدير</option>
+                                    <option value="storekeeper" {% if user_to_edit.role == 'storekeeper' %}selected{% endif %}>أمين مخزن</option>
+                                    <option value="accountant" {% if user_to_edit.role == 'accountant' %}selected{% endif %}>محاسب</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">كلمة المرور الجديدة</label>
+                        <input type="password" class="form-control" id="password" name="password" 
+                               placeholder="اتركها فارغة إذا كنت لا تريد تغيير كلمة المرور">
+                        <div class="form-text">اتركها فارغة إذا كنت لا تريد تغيير كلمة المرور الحالية</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="/users" class="btn btn-secondary me-md-2">إلغاء</a>
+                        <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">معلومات إضافية</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>تاريخ الإنشاء:</strong><br>
+                {{ user_to_edit.created_at.strftime('%Y-%m-%d %H:%M') if user_to_edit.created_at else '-' }}</p>
+                
+                <p><strong>الحالة الحالية:</strong><br>
+                {% if user_to_edit.is_active %}
+                    <span class="badge bg-success">نشط</span>
+                {% else %}
+                    <span class="badge bg-danger">غير نشط</span>
+                {% endif %}
+                </p>
+                
+                <div class="alert alert-info">
+                    <small>
+                        <i class="bi bi-info-circle"></i>
+                        يمكن تفعيل أو تعطيل المستخدم من صفحة قائمة المستخدمين
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

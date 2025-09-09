@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم - نظام إدارة المخزون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">لوحة التحكم</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-calendar"></i> {{ current_date }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card products-card h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col me-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">إجمالي المنتجات</div>
+                        <div class="h5 mb-0 font-weight-bold">{{ total_products }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-box fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card suppliers-card h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col me-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">الموردون</div>
+                        <div class="h5 mb-0 font-weight-bold">{{ total_suppliers }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-truck fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card low-stock h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col me-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">منتجات قليلة المخزون</div>
+                        <div class="h5 mb-0 font-weight-bold">{{ low_stock_products }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-exclamation-triangle fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col me-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">فواتير الشراء</div>
+                        <div class="h5 mb-0 font-weight-bold">{{ recent_purchases|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-receipt fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">إجراءات سريعة</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="/products/add" class="btn btn-primary w-100">
+                            <i class="bi bi-plus-circle"></i> إضافة منتج
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/purchases/add" class="btn btn-success w-100">
+                            <i class="bi bi-cart-plus"></i> فاتورة شراء
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/issues/add" class="btn btn-warning w-100">
+                            <i class="bi bi-box-arrow-right"></i> سند صرف
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/suppliers/add" class="btn btn-info w-100">
+                            <i class="bi bi-truck"></i> إضافة مورد
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">آخر المشتريات</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_purchases %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>رقم الفاتورة</th>
+                                <th>المورد</th>
+                                <th>التاريخ</th>
+                                <th>المبلغ</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for purchase in recent_purchases %}
+                            <tr>
+                                <td>{{ purchase.invoice_number }}</td>
+                                <td>{{ purchase.supplier.name if purchase.supplier else 'غير محدد' }}</td>
+                                <td>{{ purchase.invoice_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ purchase.total_amount }} ج.م</td>
+                                <td>
+                                    {% if purchase.is_posted %}
+                                    <span class="badge bg-success">مرحلة</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">مسودة</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">لا توجد مشتريات حديثة</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">تنبيهات المخزون</h5>
+            </div>
+            <div class="card-body">
+                {% if low_stock_products > 0 %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    يوجد {{ low_stock_products }} منتج بحاجة لإعادة تموين
+                </div>
+                <a href="/products?filter=low_stock" class="btn btn-sm btn-outline-warning">عرض المنتجات</a>
+                {% else %}
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle"></i>
+                    جميع المنتجات بمستوى مخزون جيد
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">معلومات النظام</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>المستخدم:</strong> {{ user.full_name }}</p>
+                <p><strong>الصلاحية:</strong> 
+                    {% if user.role == 'admin' %}
+                    مدير النظام
+                    {% elif user.role == 'storekeeper' %}
+                    أمين المخزن
+                    {% elif user.role == 'accountant' %}
+                    محاسب
+                    {% endif %}
+                </p>
+                <p><strong>آخر دخول:</strong> الآن</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto refresh every 5 minutes
+setTimeout(function(){
+    location.reload();
+}, 300000);
+</script>
+{% endblock %}

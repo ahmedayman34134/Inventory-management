@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+
+{% block title %}فاتورة شراء جديدة - نظام إدارة المخزون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">فاتورة شراء جديدة</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="/purchases" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> العودة للقائمة
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <form method="post" action="/purchases/add" onsubmit="return validateForm()">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="invoice_number" class="form-label">رقم الفاتورة <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="invoice_number" name="invoice_number" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="supplier_id" class="form-label">المورد <span class="text-danger">*</span></label>
+                            <select class="form-select" id="supplier_id" name="supplier_id" required>
+                                <option value="">اختر المورد</option>
+                                {% for supplier in suppliers %}
+                                <option value="{{ supplier.id }}">{{ supplier.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="invoice_date" class="form-label">تاريخ الفاتورة</label>
+                        <input type="date" class="form-control" id="invoice_date" name="invoice_date" value="{{ today }}">
+                    </div>
+
+                    <!-- Invoice Items Section -->
+                    <div class="card mt-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">أصناف الفاتورة</h5>
+                            <button type="button" class="btn btn-success btn-sm" onclick="addInvoiceItem()">
+                                <i class="bi bi-plus"></i> إضافة صنف
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="invoice-items">
+                                <!-- Default invoice item -->
+                                <div class="row mb-3 invoice-item">
+                                    <div class="col-md-3">
+                                        <label class="form-label">المنتج</label>
+                                        <select class="form-select" name="product_id[]" required onchange="updateProductUnit(this)">
+                                            <option value="">اختر المنتج</option>
+                                            {% for product in products %}
+                                            <option value="{{ product.id }}" data-unit="{{ product.unit }}">{{ product.name }} ({{ product.code }})</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">الكمية</label>
+                                        <input type="number" class="form-control" name="quantity[]" step="0.01" min="0" required onchange="calculateLineTotal(this)">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">السعر/الوحدة</label>
+                                        <input type="number" class="form-control" name="unit_price[]" step="0.01" min="0" required onchange="calculateLineTotal(this)">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">الوحدة</label>
+                                        <select class="form-select" name="unit[]" required>
+                                            <option value="">اختر الوحدة</option>
+                                            <option value="كيلو">كيلو</option>
+                                            <option value="جرام">جرام</option>
+                                            <option value="لتر">لتر</option>
+                                            <option value="قطعة">قطعة</option>
+                                            <option value="علبة">علبة</option>
+                                            <option value="متر">متر</option>
+                                            <option value="سم">سم</option>
+                                            <option value="طن">طن</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <label class="form-label">الإجمالي</label>
+                                        <input type="text" class="form-control line-total" readonly>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <label class="form-label">حذف</label>
+                                        <button type="button" class="btn btn-danger btn-sm w-100" onclick="removeInvoiceItem(this)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-3">
+                                <div class="col-md-8"></div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h5 class="card-title">إجمالي الفاتورة</h5>
+                                            <h3 class="text-primary" id="invoice-total">0.00 جنيه</h3>
+                                            <input type="hidden" name="total_amount" id="total_amount" value="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 mt-3">
+                        <label for="notes" class="form-label">ملاحظات</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="/purchases" class="btn btn-secondary me-md-2">إلغاء</a>
+                        <button type="submit" class="btn btn-primary">حفظ الفاتورة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">معلومات مهمة</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-info-circle text-primary"></i> رقم الفاتورة يجب أن يكون فريد</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> يجب اختيار المورد</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> يجب إضافة صنف واحد على الأقل</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> الإجمالي يحسب تلقائياً</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> الحفظ يحدث المخزون تلقائياً</li>
+                </ul>
+            </div>
+        </div>
+
+        {% if not suppliers %}
+        <div class="card mt-3">
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    لا توجد موردين مسجلين
+                </div>
+                <a href="/suppliers/add" class="btn btn-sm btn-outline-primary">إضافة مورد</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function addInvoiceItem() {
+    const invoiceItems = document.getElementById('invoice-items');
+    const newItem = document.createElement('div');
+    newItem.className = 'invoice-item row mb-3 p-3 border rounded';
+    
+    // Get products data from the existing select
+    const existingSelect = document.querySelector('select[name="product_id[]"]');
+    let productOptions = '<option value="">اختر المنتج</option>';
+    
+    for (let i = 1; i < existingSelect.options.length; i++) {
+        const option = existingSelect.options[i];
+        productOptions += `<option value="${option.value}" data-unit="${option.getAttribute('data-unit')}">${option.textContent}</option>`;
+    }
+    
+    newItem.innerHTML = `
+        <div class="col-md-4">
+            <label class="form-label">المنتج/الخامة</label>
+            <select class="form-select" name="product_id[]" required onchange="updateProductUnit(this)">
+                ${productOptions}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">الكمية</label>
+            <input type="number" class="form-control" name="quantity[]" step="0.01" min="0" required onchange="calculateLineTotal(this)">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">السعر/الوحدة</label>
+            <input type="number" class="form-control" name="unit_price[]" step="0.01" min="0" required onchange="calculateLineTotal(this)">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">الوحدة</label>
+            <select class="form-select" name="unit[]" required>
+                <option value="">اختر الوحدة</option>
+                <option value="كيلو">كيلو</option>
+                <option value="جرام">جرام</option>
+                <option value="لتر">لتر</option>
+                <option value="قطعة">قطعة</option>
+                <option value="علبة">علبة</option>
+                <option value="متر">متر</option>
+                <option value="سم">سم</option>
+                <option value="طن">طن</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">الإجمالي</label>
+            <input type="text" class="form-control line-total" readonly>
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">حذف</label>
+            <button type="button" class="btn btn-danger btn-sm w-100" onclick="removeInvoiceItem(this)">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    `;
+    invoiceItems.appendChild(newItem);
+    
+    // Add event listeners to new inputs
+    const newQuantityInput = newItem.querySelector('input[name="quantity[]"]');
+    const newPriceInput = newItem.querySelector('input[name="unit_price[]"]');
+    
+    newQuantityInput.addEventListener('input', function() {
+        calculateLineTotal(this);
+    });
+    
+    newPriceInput.addEventListener('input', function() {
+        calculateLineTotal(this);
+    });
+}
+
+function removeInvoiceItem(button) {
+    const invoiceItems = document.getElementById('invoice-items');
+    if (invoiceItems.children.length > 1) {
+        button.closest('.invoice-item').remove();
+        calculateInvoiceTotal();
+    } else {
+        alert('يجب أن يكون هناك صنف واحد على الأقل في الفاتورة');
+    }
+}
+
+function updateProductUnit(select) {
+    const selectedOption = select.options[select.selectedIndex];
+    const unit = selectedOption.getAttribute('data-unit');
+    const unitSelect = select.closest('.invoice-item').querySelector('select[name="unit[]"]');
+    
+    // Set the unit dropdown to the product's unit if it exists
+    if (unit && unitSelect) {
+        for (let option of unitSelect.options) {
+            if (option.value === unit) {
+                unitSelect.value = unit;
+                break;
+            }
+        }
+    }
+}
+
+function calculateLineTotal(input) {
+    const invoiceItem = input.closest('.invoice-item');
+    const quantity = parseFloat(invoiceItem.querySelector('input[name="quantity[]"]').value) || 0;
+    const unitPrice = parseFloat(invoiceItem.querySelector('input[name="unit_price[]"]').value) || 0;
+    const lineTotal = quantity * unitPrice;
+    
+    const lineTotalInput = invoiceItem.querySelector('.line-total');
+    lineTotalInput.value = lineTotal.toFixed(2) + ' جنيه';
+    
+    calculateInvoiceTotal();
+}
+
+function calculateInvoiceTotal() {
+    const lineTotals = document.querySelectorAll('.line-total');
+    let total = 0;
+    
+    lineTotals.forEach(input => {
+        const value = input.value.replace(' جنيه', '');
+        total += parseFloat(value) || 0;
+    });
+    
+    document.getElementById('invoice-total').textContent = total.toFixed(2) + ' جنيه';
+    document.getElementById('total_amount').value = total.toFixed(2);
+}
+
+function validateForm() {
+    console.log('🔍 Validating form...');
+    
+    // Check basic fields
+    const invoiceNumber = document.getElementById('invoice_number').value.trim();
+    const supplierId = document.getElementById('supplier_id').value;
+    
+    if (!invoiceNumber || !supplierId) {
+        alert('يرجى ملء رقم الفاتورة واختيار المورد');
+        return false;
+    }
+    
+    // Check invoice items
+    const invoiceItems = document.querySelectorAll('.invoice-item');
+    let validItems = 0;
+    
+    invoiceItems.forEach(item => {
+        const productId = item.querySelector('select[name="product_id[]"]').value;
+        const quantity = item.querySelector('input[name="quantity[]"]').value;
+        const unitPrice = item.querySelector('input[name="unit_price[]"]').value;
+        const unit = item.querySelector('select[name="unit[]"]').value;
+        
+        console.log(`Item: product=${productId}, qty=${quantity}, price=${unitPrice}, unit=${unit}`);
+        
+        if (productId && quantity && unitPrice && unit && 
+            parseFloat(quantity) > 0 && parseFloat(unitPrice) > 0) {
+            validItems++;
+        }
+    });
+    
+    console.log(`Valid items found: ${validItems}`);
+    
+    if (validItems === 0) {
+        alert('يجب إضافة صنف واحد على الأقل للفاتورة مع تحديد جميع البيانات');
+        return false;
+    }
+    
+    console.log('✅ Form validation passed');
+    return true;
+}
+
+// Initialize unit update for existing items
+document.addEventListener('DOMContentLoaded', function() {
+    const selects = document.querySelectorAll('select[name="product_id[]"]');
+    selects.forEach(select => {
+        select.addEventListener('change', function() {
+            updateProductUnit(this);
+        });
+    });
+    
+    const quantityInputs = document.querySelectorAll('input[name="quantity[]"]');
+    const priceInputs = document.querySelectorAll('input[name="unit_price[]"]');
+    
+    quantityInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            calculateLineTotal(this);
+        });
+    });
+    
+    priceInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            calculateLineTotal(this);
+        });
+    });
+});
+</script>
+
+{% endblock %}

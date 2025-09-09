@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}الملف الشخصي - نظام إدارة المخزون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">الملف الشخصي</h1>
+</div>
+
+{% if error %}
+<div class="alert alert-danger" role="alert">
+    {{ error }}
+</div>
+{% endif %}
+
+{% if success %}
+<div class="alert alert-success" role="alert">
+    {{ success }}
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">معلومات المستخدم</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="username" class="form-label">اسم المستخدم</label>
+                            <input type="text" class="form-control" id="username" value="{{ user.username }}" disabled>
+                            <div class="form-text">لا يمكن تغيير اسم المستخدم</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="role" class="form-label">الدور</label>
+                            <input type="text" class="form-control" id="role" 
+                                   value="{% if user.role == 'admin' %}مدير{% elif user.role == 'storekeeper' %}أمين مخزن{% elif user.role == 'accountant' %}محاسب{% else %}{{ user.role }}{% endif %}" 
+                                   disabled>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="full_name" class="form-label">الاسم الكامل *</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" 
+                                   value="{{ user.full_name or '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">البريد الإلكتروني</label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   value="{{ user.email or '' }}">
+                        </div>
+                    </div>
+
+                    <hr>
+                    <h6>تغيير كلمة المرور</h6>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="current_password" class="form-label">كلمة المرور الحالية</label>
+                            <input type="password" class="form-control" id="current_password" name="current_password">
+                            <div class="form-text">مطلوبة فقط عند تغيير كلمة المرور</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="new_password" class="form-label">كلمة المرور الجديدة</label>
+                            <input type="password" class="form-control" id="new_password" name="new_password" minlength="6">
+                            <div class="form-text">اتركها فارغة إذا كنت لا تريد تغييرها</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> حفظ التغييرات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">معلومات الحساب</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>تاريخ الإنشاء:</strong><br>
+                {{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else 'غير محدد' }}</p>
+                
+                <p><strong>حالة الحساب:</strong><br>
+                {% if user.is_active %}
+                    <span class="badge bg-success">نشط</span>
+                {% else %}
+                    <span class="badge bg-danger">غير نشط</span>
+                {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}إضافة أمر إنتاج{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>إضافة أمر إنتاج جديد</h2>
+                <a href="/manufacturing/production" class="btn btn-secondary">العودة للقائمة</a>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger" role="alert">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="order_number" class="form-label">رقم أمر الإنتاج <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="order_number" name="order_number" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="product_id" class="form-label">المنتج المراد إنتاجه <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="product_id" name="product_id" required>
+                                        <option value="">اختر المنتج</option>
+                                        {% for product in manufactured_products %}
+                                        <option value="{{ product.id }}">{{ product.name }} ({{ product.code }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="quantity_to_produce" class="form-label">الكمية المراد إنتاجها <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="quantity_to_produce" name="quantity_to_produce" step="0.01" min="0.01" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="notes" class="form-label">ملاحظات</label>
+                                    <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">إضافة أمر الإنتاج</button>
+                            <a href="/manufacturing/production" class="btn btn-secondary">إلغاء</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% if manufactured_products %}
+            <div class="alert alert-info mt-4">
+                <i class="bi bi-info-circle"></i>
+                <strong>تنبيه:</strong> تأكد من أن المنتج المختار يحتوي على وصفة إنتاج (BOM) قبل إنشاء أمر الإنتاج.
+                يمكنك إدارة الوصفات من <a href="/manufacturing/bom">صفحة إدارة الوصفات</a>.
+            </div>
+            {% else %}
+            <div class="alert alert-warning mt-4">
+                <i class="bi bi-exclamation-triangle"></i>
+                لا توجد منتجات مصنعة متاحة. يرجى إضافة منتجات مصنعة من <a href="/products/add">صفحة إضافة المنتجات</a> أولاً.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

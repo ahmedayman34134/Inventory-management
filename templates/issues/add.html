@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}سند صرف جديد - نظام إدارة المخزون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">سند صرف جديد</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="/issues" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> العودة للقائمة
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <form method="post" action="/issues/add">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="slip_number" class="form-label">رقم السند <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="slip_number" name="slip_number" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="issued_by" class="form-label">المسؤول عن الصرف <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="issued_by" name="issued_by" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">ملاحظات</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="/issues" class="btn btn-secondary me-md-2">إلغاء</a>
+                        <button type="submit" class="btn btn-primary">إنشاء السند</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">معلومات مهمة</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-info-circle text-primary"></i> رقم السند يجب أن يكون فريد</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> يجب تحديد المسؤول عن الصرف</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> بعد الإنشاء يمكن إضافة الأصناف</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> الترحيل يخصم من المخزون تلقائياً</li>
+                </ul>
+            </div>
+        </div>
+
+        {% if not products %}
+        <div class="card mt-3">
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    لا توجد منتجات متاحة للصرف
+                </div>
+                <a href="/products/add" class="btn btn-sm btn-outline-primary">إضافة منتج</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

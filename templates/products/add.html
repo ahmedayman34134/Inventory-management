@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}إضافة منتج جديد - نظام إدارة المخزون{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">إضافة منتج جديد</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="/products" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> العودة للقائمة
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <form method="post" action="/products/add" id="productForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">اسم المنتج <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="code" class="form-label">كود المنتج <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="code" name="code" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="unit" class="form-label">وحدة القياس <span class="text-danger">*</span></label>
+                            <select class="form-select" id="unit" name="unit" required>
+                                <option value="">اختر الوحدة</option>
+                                <option value="قطعة">قطعة</option>
+                                <option value="كيلو">كيلو</option>
+                                <option value="جرام">جرام</option>
+                                <option value="لتر">لتر</option>
+                                <option value="متر">متر</option>
+                                <option value="علبة">علبة</option>
+                                <option value="كرتونة">كرتونة</option>
+                                <option value="زجاجة">زجاجة</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="min_quantity" class="form-label">الحد الأدنى للمخزون</label>
+                            <input type="number" class="form-control" id="min_quantity" name="min_quantity" 
+                                   min="0" step="0.01" value="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="unit_cost" class="form-label">سعر الوحدة <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="unit_cost" name="unit_cost" 
+                                   min="0" step="0.01" value="0" required>
+                            <div class="form-text">سعر الوحدة الأولي - سيتم حسابه تلقائياً للمنتجات المُصنعة</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">الوصف</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="is_manufactured" name="is_manufactured">
+                            <label class="form-check-label" for="is_manufactured">
+                                منتج مُصنع (يتم إنتاجه من مواد خام)
+                            </label>
+                        </div>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i>
+                            إذا كان هذا منتج مُصنع، يمكنك إضافة وصفة الإنتاج من قسم <strong>التصنيع > إدارة الوصفات</strong> بعد حفظ المنتج.
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="/products" class="btn btn-secondary me-md-2">إلغاء</a>
+                        <button type="button" class="btn btn-primary" id="submitBtn" onclick="saveProduct()">حفظ المنتج</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">معلومات مهمة</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-info-circle text-primary"></i> كود المنتج يجب أن يكون فريد</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> الحد الأدنى للمخزون يستخدم للتنبيهات</li>
+                    <li><i class="bi bi-info-circle text-primary"></i> المنتجات المُصنعة تحتاج وصفة إنتاج</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleBOMSection() {
+    const isManufactured = document.getElementById('is_manufactured').checked;
+    const bomSection = document.getElementById('bom-section');
+    
+    if (isManufactured) {
+        bomSection.style.display = 'block';
+        // Make BOM fields required
+        const bomSelects = document.querySelectorAll('#bom-section select[name="raw_material_id[]"]');
+        const bomInputs = document.querySelectorAll('#bom-section input[name="quantity_required[]"]');
+        bomSelects.forEach(select => select.required = true);
+        bomInputs.forEach(input => input.required = true);
+    } else {
+        bomSection.style.display = 'none';
+        // Remove required attribute from BOM fields
+        const bomSelects = document.querySelectorAll('#bom-section select[name="raw_material_id[]"]');
+        const bomInputs = document.querySelectorAll('#bom-section input[name="quantity_required[]"]');
+        bomSelects.forEach(select => select.required = false);
+        bomInputs.forEach(input => input.required = false);
+    }
+}
+
+function addBOMItem() {
+    const bomItems = document.getElementById('bom-items');
+    const newItem = document.createElement('div');
+    newItem.className = 'bom-item row mb-3';
+    newItem.innerHTML = `
+        <div class="col-md-4">
+            <label class="form-label">المادة الخام</label>
+            <select class="form-select" name="raw_material_id[]" required onchange="updateMaterialData(this)">
+                <option value="">اختر المادة الخام</option>
+                {% for product in raw_materials %}
+                <option value="{{ product.id }}" data-unit="{{ product.unit }}" data-cost="{{ product.unit_cost }}">{{ product.name }} ({{ product.code }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">الكمية المطلوبة</label>
+            <input type="number" class="form-control" name="quantity_required[]" step="0.01" min="0" required onchange="calculateItemCost(this)">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">الوحدة</label>
+            <input type="text" class="form-control" name="unit[]" readonly>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">التكلفة</label>
+            <input type="text" class="form-control item-cost" readonly placeholder="0.00">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">إجراء</label>
+            <button type="button" class="btn btn-danger btn-sm w-100" onclick="removeBOMItem(this)">
+                <i class="bi bi-trash"></i> حذف
+            </button>
+        </div>
+    `;
+    bomItems.appendChild(newItem);
+}
+
+function removeBOMItem(button) {
+    const bomItems = document.getElementById('bom-items');
+    if (bomItems.children.length > 1) {
+        button.closest('.bom-item').remove();
+        updateTotalBOMCost(); // Recalculate total after removal
+    } else {
+        alert('يجب أن يكون هناك مادة خام واحدة على الأقل');
+    }
+}
+
+function updateMaterialData(select) {
+    const selectedOption = select.options[select.selectedIndex];
+    const unit = selectedOption.getAttribute('data-unit');
+    const cost = selectedOption.getAttribute('data-cost');
+    const bomItem = select.closest('.bom-item');
+    const unitInput = bomItem.querySelector('input[name="unit[]"]');
+    
+    unitInput.value = unit || '';
+    
+    // Calculate cost for this item
+    calculateItemCost(bomItem.querySelector('input[name="quantity_required[]"]'));
+}
+
+function calculateItemCost(quantityInput) {
+    const bomItem = quantityInput.closest('.bom-item');
+    const select = bomItem.querySelector('select[name="raw_material_id[]"]');
+    const selectedOption = select.options[select.selectedIndex];
+    const unitCost = parseFloat(selectedOption.getAttribute('data-cost')) || 0;
+    const quantity = parseFloat(quantityInput.value) || 0;
+    const itemCostInput = bomItem.querySelector('.item-cost');
+    
+    const totalCost = unitCost * quantity;
+    itemCostInput.value = totalCost.toFixed(2);
+    
+    // Update total BOM cost
+    updateTotalBOMCost();
+}
+
+function updateTotalBOMCost() {
+    const itemCosts = document.querySelectorAll('.item-cost');
+    let totalCost = 0;
+    
+    itemCosts.forEach(input => {
+        const cost = parseFloat(input.value) || 0;
+        totalCost += cost;
+    });
+    
+    document.getElementById('total-bom-cost').textContent = totalCost.toFixed(2);
+    
+    // Update product unit cost if it's manufactured
+    const isManufactured = document.getElementById('is_manufactured').checked;
+    if (isManufactured && totalCost > 0) {
+        document.getElementById('unit_cost').value = totalCost.toFixed(2);
+    }
+}
+
+// Initialize material data update for existing items
+document.addEventListener('DOMContentLoaded', function() {
+    const selects = document.querySelectorAll('select[name="raw_material_id[]"]');
+    selects.forEach(select => {
+        select.addEventListener('change', function() {
+            updateMaterialData(this);
+        });
+    });
+    
+    const quantityInputs = document.querySelectorAll('input[name="quantity_required[]"]');
+    quantityInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            calculateItemCost(this);
+        });
+    });
+    
+    // Add form submission handler
+    const form = document.getElementById('productForm');
+    form.addEventListener('submit', function(e) {
+        console.log('🔍 Form submission started');
+        
+        // Disable submit button to prevent double submission
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="spinner-border spinner-border-sm me-2"></i>جاري الحفظ...';
+        
+        // Validate required fields
+        const name = document.getElementById('name').value.trim();
+        const code = document.getElementById('code').value.trim();
+        const unit = document.getElementById('unit').value;
+        
+        console.log(`📝 Form data: name=${name}, code=${code}, unit=${unit}`);
+        
+        if (!name || !code || !unit) {
+            e.preventDefault();
+            alert('يرجى ملء جميع الحقول المطلوبة');
+            // Re-enable button
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'حفظ المنتج';
+            return false;
+        }
+        
+        // If manufactured product, validate BOM
+        const isManufactured = document.getElementById('is_manufactured').checked;
+        if (isManufactured) {
+            const rawMaterials = document.querySelectorAll('select[name="raw_material_id[]"]');
+            const quantities = document.querySelectorAll('input[name="quantity_required[]"]');
+            
+            let hasValidBOM = false;
+            for (let i = 0; i < rawMaterials.length; i++) {
+                if (rawMaterials[i].value && quantities[i].value > 0) {
+                    hasValidBOM = true;
+                    break;
+                }
+            }
+            
+            if (!hasValidBOM) {
+                e.preventDefault();
+                alert('يرجى إضافة مادة خام واحدة على الأقل للمنتج المُصنع');
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'حفظ المنتج';
+                return false;
+            }
+        }
+        
+        console.log('✅ Form validation passed, submitting to server...');
+        // Form will submit normally
+    });
+});
+
+function saveProduct() {
+    // Validate required fields
+    const name = document.getElementById('name').value.trim();
+    const code = document.getElementById('code').value.trim();
+    const unit = document.getElementById('unit').value;
+    const unitCost = document.getElementById('unit_cost').value;
+    
+    if (!name) {
+        alert('يرجى إدخال اسم المنتج');
+        return;
+    }
+    
+    if (!code) {
+        alert('يرجى إدخال كود المنتج');
+        return;
+    }
+    
+    if (!unit) {
+        alert('يرجى اختيار وحدة القياس');
+        return;
+    }
+    
+    if (!unitCost || parseFloat(unitCost) < 0) {
+        alert('يرجى إدخال سعر صحيح للوحدة');
+        return;
+    }
+    
+    const form = document.getElementById('productForm');
+    form.submit();
+}
+</script>
+
+{% endblock %}

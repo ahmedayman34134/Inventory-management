@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل الدخول - نظام إدارة المخزون{% endblock %}
+
+{% block login_content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card mt-5">
+                <div class="card-header text-center bg-primary text-white">
+                    <h4><i class="bi bi-box-seam"></i> نظام إدارة المخزون</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title text-center mb-4">تسجيل الدخول</h5>
+                    
+                    {% if error %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post" action="/login">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">اسم المستخدم</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">كلمة المرور</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">دخول</button>
+                        </div>
+                    </form>
+                    
+                    <!-- Created By Section -->
+                    <div class="mt-4 p-3 bg-light rounded text-center">
+                        <div class="mb-3">
+                            <h6 class="text-dark fw-bold mb-0">Created By Mr-TITO</h6>
+                        </div>
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="https://wa.me/201028893818" target="_blank" class="btn btn-success" title="WhatsApp">
+                                <i class="bi bi-whatsapp me-2"></i>WhatsApp
+                            </a>
+                            <a href="https://www.facebook.com/ahmed.ayman.871106" target="_blank" class="btn btn-primary" title="Facebook">
+                                <i class="bi bi-facebook me-2"></i>Facebook
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

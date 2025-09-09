@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}التقارير{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>التقارير</h2>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-box-seam display-1 text-primary mb-3"></i>
+                            <h5 class="card-title">تقرير المخزون</h5>
+                            <p class="card-text">عرض أرصدة جميع المنتجات والقيمة الإجمالية للمخزون</p>
+                            <a href="/reports/inventory" class="btn btn-primary">عرض التقرير</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-arrow-left-right display-1 text-success mb-3"></i>
+                            <h5 class="card-title">تقرير حركة المخزون</h5>
+                            <p class="card-text">عرض جميع حركات المخزون (مشتريات، صرف، إنتاج) خلال فترة محددة</p>
+                            <a href="/reports/movements" class="btn btn-success">عرض التقرير</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-exclamation-triangle display-1 text-warning mb-3"></i>
+                            <h5 class="card-title">تقرير المخزون المنخفض</h5>
+                            <p class="card-text">عرض المنتجات التي وصلت لأقل من الحد الأدنى المحدد</p>
+                            <a href="/reports/low-stock" class="btn btn-warning">عرض التقرير</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-gear display-1 text-info mb-3"></i>
+                            <h5 class="card-title">تقرير الإنتاج</h5>
+                            <p class="card-text">عرض أوامر الإنتاج والمنتجات المصنعة</p>
+                            <a href="/reports/production" class="btn btn-info">عرض التقرير</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-people display-1 text-secondary mb-3"></i>
+                            <h5 class="card-title">تقرير الموردين</h5>
+                            <p class="card-text">عرض بيانات الموردين وإجمالي المشتريات من كل مورد</p>
+                            <a href="/reports/suppliers" class="btn btn-secondary">عرض التقرير</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
